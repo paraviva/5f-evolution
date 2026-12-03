@@ -1,5 +1,4 @@
 ---
-import Logo from '../assets/theme-images/echo-logo.svg'
 import { PILLARS } from '../data/taxonomy'
 import SearchBox from './SearchBox.astro'
 
@@ -8,17 +7,16 @@ const { settings } = Astro.props
 
 <header class="wrapper bg-loop font-semibold">
   <div class="bs-container py-6 flex justify-between items-center">
-    <a class="flex items-center justify-start group overflow-visible" href="/" aria-label={settings.title + ' - Home'}>
-      <div class="relative w-40 md:w-64 h-12 flex items-center">
-        <Logo class="transition-all duration-300 ease-bs-spring group-hover:scale-105 group-active:scale-125 w-full h-auto" />
-      </div>
+    <a class="flex flex-col justify-start group" href="/" aria-label={settings.title + ' - Home'}>
+      <span class="f-brand-word">ECHO <span class="f-brand-5f">5F.</span></span>
+      <span class="f-brand-tag">FROM SIGNAL TO SYSTEM.</span>
     </a>
 
     <!-- 桌面端 5F 下拉导航 -->
     <nav class="hidden lg:flex items-center mx-auto gap-1" aria-label="primary">
       {PILLARS.map((p) => (
         <div class="f-nav-item">
-          <a class="bs-btn bg-transparent! px-4 py-2 f-nav-trigger" href={`/${p.slug}/`}>
+          <a class="bs-btn bg-transparent! px-4 py-2 f-nav-trigger" href={`/${p.slug}/`} aria-expanded="false">
             <span class="f-dot" style={`background:${p.elementColor}`}></span>{p.element} · {p.name}
           </a>
           <div class="f-dropdown">
@@ -56,8 +54,19 @@ const { settings } = Astro.props
 
 <style is:global>
   .f-nav-item { position: relative; }
-  .f-nav-item:hover .f-dropdown,
-  .f-nav-item:focus-within .f-dropdown,
+  .f-brand-word {
+    font-family: Georgia, "Noto Serif SC", serif; font-weight: 700; line-height: 1;
+    font-size: clamp(1.4rem, 1.9vw, 1.9rem); letter-spacing: .02em;
+    color: var(--color-bs-foreground-light); white-space: nowrap;
+  }
+  .f-brand-5f { color: var(--color-f-accent); }
+  .f-brand-tag {
+    font-size: 8.5px; font-weight: 600; letter-spacing: .22em;
+    color: var(--color-f-muted); margin-top: 5px; white-space: nowrap;
+  }
+  @media (max-width: 640px) { .f-brand-tag { display: none; } }
+  header.wrapper { position: relative; z-index: 90; }
+  /* 纯点击式交互：hover 不再展开，点击开、再点关 */
   .f-nav-item.open .f-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
   .f-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
   .f-dropdown {
@@ -84,22 +93,33 @@ const { settings } = Astro.props
 </style>
 
 <script>
-  // 点击触发器：首次点击展开下拉（不跳转），再点跳柱总览；点击外部自动收起
-  var triggers = document.querySelectorAll('.f-nav-trigger');
-  triggers.forEach(function (t) {
+  // 纯点击式交互：点击展开/收起下拉（不跳转），点外部或 Esc 收起；跳转走下拉里的链接
+  var allItems = function () { return document.querySelectorAll('.f-nav-item.open'); };
+  document.querySelectorAll('.f-nav-trigger').forEach(function (t) {
     t.addEventListener('click', function (e) {
+      e.preventDefault();
       var item = t.closest('.f-nav-item');
       var wasOpen = item.classList.contains('open');
-      document.querySelectorAll('.f-nav-item.open').forEach(function (i) { i.classList.remove('open'); });
-      if (!wasOpen) { e.preventDefault(); item.classList.add('open'); }
+      allItems().forEach(function (i) { i.classList.remove('open'); });
+      if (!wasOpen) {
+        item.classList.add('open');
+        t.setAttribute('aria-expanded', 'true');
+      } else {
+        t.setAttribute('aria-expanded', 'false');
+      }
+      document.querySelectorAll('.f-nav-trigger').forEach(function (o) { if (o !== t) o.setAttribute('aria-expanded', 'false'); });
     });
   });
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.f-nav-item')) {
-      document.querySelectorAll('.f-nav-item.open').forEach(function (i) { i.classList.remove('open'); });
+      allItems().forEach(function (i) { i.classList.remove('open'); });
+      document.querySelectorAll('.f-nav-trigger').forEach(function (o) { o.setAttribute('aria-expanded', 'false'); });
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') document.querySelectorAll('.f-nav-item.open').forEach(function (i) { i.classList.remove('open'); });
+    if (e.key === 'Escape') {
+      allItems().forEach(function (i) { i.classList.remove('open'); });
+      document.querySelectorAll('.f-nav-trigger').forEach(function (o) { o.setAttribute('aria-expanded', 'false'); });
+    }
   });
 </script>
