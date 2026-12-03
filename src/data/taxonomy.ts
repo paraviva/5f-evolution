@@ -24,8 +24,8 @@ export interface FPillar {
 export const ELEMENT_COLORS: Record<Element, string> = {
   木: '#3E6B4F',   // 青绿
   火: '#A8492F',   // 朱砂
-  土: '#8A6A3B',   // 赭黄
-  金: '#8C8264',   // 古铜金
+  土: '#4E7B87',   // 天青灰
+  金: '#6E93A0',   // 浅天青
   水: '#175A67',   // 墨青（主色）
 }
 
@@ -63,7 +63,7 @@ export const PILLARS: FPillar[] = [
     cn: '数据资产的规范化归档',
     tagline: '数据 · 衡量',
     blurb: '统一口径，沉淀数字化资产。从分析工具到指标报表，让每一条数据成为可传承的企业资产。',
-    element: '土', elementEn: 'Earth', elementColor: '#8A6A3B',
+    element: '土', elementEn: 'Earth', elementColor: '#4E7B87',
     categories: [
       { slug: 'analytics', name: '分析工具', blurb: 'GSC、GA4 与行为分析（GSC 在前，GA4 在后）' },
       { slug: 'metrics', name: '指标与报表', blurb: '核心 KPI、归因与归档规范' },
@@ -76,7 +76,7 @@ export const PILLARS: FPillar[] = [
     cn: '战略定力与专注执行',
     tagline: '战略',
     blurb: '数字营销最忌三心二意。保持定力、专注细分赛道，不被市场杂音干扰，直到结果发生。',
-    element: '金', elementEn: 'Metal', elementColor: '#8C8264',
+    element: '金', elementEn: 'Metal', elementColor: '#6E93A0',
     categories: [
       { slug: 'positioning', name: '定位与细分', blurb: '目标市场、细分赛道与竞品分析' },
       { slug: 'brand', name: '品牌与信任', blurb: '案例证言与品牌叙事' },

@@ -8,8 +8,10 @@ export interface ArchiveFilm {
   lines: string[]
   /** caption 副标题（小字 cobalt） */
   sub: string
-  /** caption 元信息行 "支柱 — 类目" */
+  /** caption 元信息行 "支柱 — 类目 · 卦" */
   meta: string
+  /** 本片卦符（六十四卦 · 一卦一问） */
+  hex: { symbol: string; name: string; motto: string; /** 六爻 自下而上 1=阳 0=阴 */ lines: number[] }
   /** 时间线 5 节点中的支柱序号 0-4 */
   pillarIdx: number
   /** 支柱内序号（决定时间线 dot 在节点区间内的位置） */
@@ -28,9 +30,10 @@ export interface ArchiveFilm {
 export const ARCHIVE_FILMS: ArchiveFilm[] = [
   {
     id: 'wordpress',
+    hex: { symbol: '䷁', name: '坤', motto: '厚德载物', lines: [0,0,0,0,0,0] },
     lines: ['WordPress 建站', '最稳的底座'],
     sub: 'WORDPRESS / CMS FOUNDATION',
-    meta: '木 · FRAMEWORK — 建站技术',
+    meta: '木 · FRAMEWORK — 建站技术 · ䷁坤',
     pillarIdx: 0,
     innerIdx: 0,
     innerCount: 4,
@@ -44,9 +47,10 @@ export const ARCHIVE_FILMS: ArchiveFilm[] = [
   },
   {
     id: 'headless-wordpress',
+    hex: { symbol: '䷑', name: '蛊', motto: '革故鼎新', lines: [1,1,0,1,0,0] },
     lines: ['Headless WP', '解耦架构'],
     sub: 'HEADLESS WP / DECOUPLED',
-    meta: '木 · FRAMEWORK — 建站技术',
+    meta: '木 · FRAMEWORK — 建站技术 · ䷑蛊',
     pillarIdx: 0,
     innerIdx: 1,
     innerCount: 4,
@@ -60,9 +64,10 @@ export const ARCHIVE_FILMS: ArchiveFilm[] = [
   },
   {
     id: 'frontend-frameworks',
+    hex: { symbol: '䷺', name: '涣', motto: '风行水上', lines: [0,1,0,1,1,0] },
     lines: ['前端框架', '怎么选'],
     sub: 'ASTRO · VITE · REACT',
-    meta: '木 · FRAMEWORK — 建站技术',
+    meta: '木 · FRAMEWORK — 建站技术 · ䷺涣',
     pillarIdx: 0,
     innerIdx: 2,
     innerCount: 4,
@@ -76,9 +81,10 @@ export const ARCHIVE_FILMS: ArchiveFilm[] = [
   },
   {
     id: 'server-hosting',
+    hex: { symbol: '䷡', name: '大壮', motto: '正大而壮', lines: [1,1,1,1,0,0] },
     lines: ['服务器部署', 'Vercel 还是 CF'],
     sub: 'VERCEL × CLOUDFLARE',
-    meta: '木 · FRAMEWORK — 服务器与部署',
+    meta: '木 · FRAMEWORK — 服务器与部署 · ䷡大壮',
     pillarIdx: 0,
     innerIdx: 3,
     innerCount: 4,
@@ -86,15 +92,16 @@ export const ARCHIVE_FILMS: ArchiveFilm[] = [
       '从传统服务器到现代边缘部署。对比 VPS、静态托管、Vercel 与 Cloudflare Pages 在外贸官网场景下的取舍，并给出 5F Framework 下的落地建议。',
     url: '/framework/hosting/server-hosting/',
     paper: '#E7E1D1',
-    accent: '#C08A2D',
+    accent: '#2A707C',
     accent2: '#141414',
     glyph: 'cloud',
   },
   {
     id: 'seo-basics',
+    hex: { symbol: '䷝', name: '离', motto: '重明附丽', lines: [1,0,1,1,0,1] },
     lines: ['SEO 基本功', '站内·站外·外链'],
     sub: 'ON-PAGE · OFF-PAGE · LINKS',
-    meta: '火 · FLOW — 搜索引擎优化',
+    meta: '火 · FLOW — 搜索引擎优化 · ䷝离',
     pillarIdx: 1,
     innerIdx: 0,
     innerCount: 1,
@@ -108,9 +115,10 @@ export const ARCHIVE_FILMS: ArchiveFilm[] = [
   },
   {
     id: 'geo-basics',
+    hex: { symbol: '䷯', name: '井', motto: '井养不穷', lines: [1,1,0,0,1,0] },
     lines: ['GEO 优化', '让 AI 引用你'],
     sub: 'GENERATIVE ENGINE OPT.',
-    meta: '水 · FUTURE — GEO',
+    meta: '水 · FUTURE — GEO · ䷯井',
     pillarIdx: 4,
     innerIdx: 0,
     innerCount: 1,

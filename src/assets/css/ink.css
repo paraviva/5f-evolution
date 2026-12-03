@@ -31,6 +31,9 @@ body:has(.pl-page), body:has(.ac-page) {
 body:not(:has(.pl-page)):not(:has(.ac-page)) .text-white { color: var(--color-bs-foreground-light) !important; }
 /* services banner 标题：深色图上保持纯白 */
 body:not(:has(.pl-page)):not(:has(.ac-page)) .svc-title-white { color: #fff !important; }
+/* services 轮播卡片：深蓝图片上的标题/正文保持浅色，避免被全局墨色覆盖 */
+body:not(:has(.pl-page)):not(:has(.ac-page)) .svc-on-dark { color: #fff !important; }
+body:not(:has(.pl-page)):not(:has(.ac-page)) .svc-on-dark-sub { color: #E8E4DE !important; }
 body:not(:has(.pl-page)):not(:has(.ac-page)) [class*="text-white/"] { color: var(--color-bs-foreground-dark) !important; }
 body:not(:has(.pl-page)):not(:has(.ac-page)) .border-white\/10 { border-color: rgba(23, 90, 103, .18) !important; }
 body:not(:has(.pl-page)):not(:has(.ac-page)) .hover\:bg-white\/5:hover { background-color: rgba(23, 90, 103, .06) !important; }

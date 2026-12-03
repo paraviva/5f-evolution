@@ -1,0 +1,95 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { PILLARS, ELEMENT_COLORS } from '../data/taxonomy'
+import { HEXAGRAMS, hexagramsByPillar } from '../data/hexagrams'
+---
+
+<Layout title="六十四卦 · 5F 内容罗盘 | ECHO 5F" description="以先天八卦配五行，六十四卦对应六十四个内容命题，归入 5F 五柱，作为增长知识体系的选题罗盘。">
+  <Fragment slot="head">
+    <link rel="canonical" href="/hexagrams/" />
+  </Fragment>
+
+  <main class="hx-page">
+    <header class="hx-head">
+      <span class="hx-kicker">I CHING · CONTENT COMPASS</span>
+      <h1>六十四卦 · 内容罗盘</h1>
+      <p class="hx-rule">
+        以先天八卦配五行——乾兑属金、坤艮属土、震巽属木、坎水、离火——每卦取上卦五行，归入 5F 五柱
+        （木·Framework、火·Flow、土·Figures、金·Focus、水·Future）。一卦一问，六十四卦即六十四个内容命题，
+        是 5F 体系的选题罗盘。已成文者直连文章，其余为待写之卦。
+      </p>
+      <p class="hx-count">共 {HEXAGRAMS.length} 卦 ·
+        木 {hexagramsByPillar('framework').length} ·
+        火 {hexagramsByPillar('flow').length} ·
+        土 {hexagramsByPillar('figures').length} ·
+        金 {hexagramsByPillar('focus').length} ·
+        水 {hexagramsByPillar('future').length}
+      </p>
+      <div class="hx-trigrams" aria-hidden="true">
+        {([['☰','乾','金'], ['☱','兑','金'], ['☲','离','火'], ['☳','震','木'], ['☴','巽','木'], ['☵','坎','水'], ['☶','艮','土'], ['☷','坤','土']] as const).map(([g, n, e]) => (
+          <span class="hx-tri">
+            <i style={`color:${ELEMENT_COLORS[e as keyof typeof ELEMENT_COLORS]}`}>{g}</i>
+            <em>{n}·{e}</em>
+          </span>
+        ))}
+      </div>
+    </header>
+
+    {PILLARS.map((p) => (
+      <section class="hx-pillar" id={p.slug}>
+        <div class="hx-pillar-head">
+          <span class="hx-element" style={`color:${ELEMENT_COLORS[p.element]}`}>{p.element}</span>
+          <h2><a href={`/${p.slug}/`}>{p.name}</a> <em>{p.cn}</em></h2>
+          <span class="hx-p-count">{hexagramsByPillar(p.slug).length} 卦</span>
+        </div>
+        <div class="hx-grid">
+          {hexagramsByPillar(p.slug).map((h) => (
+            <a class={`hx-card${h.url ? ' has-post' : ''}`} href={h.url ?? `/${p.slug}/`}>
+              <span class="hx-symbol" aria-hidden="true">{h.symbol}</span>
+              <span class="hx-name">{h.short}<em>｜{h.name}</em></span>
+              <span class="hx-motto">{h.motto}</span>
+              <span class="hx-q">{h.question}</span>
+              {h.url && <span class="hx-link">已成文 · 阅读全文 →</span>}
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </main>
+</Layout>
+
+<style is:global>
+  .hx-page { max-width: 1200px; margin: 0 auto; padding: 3.5rem clamp(1.25rem, 4vw, 3rem) 5rem; }
+  .hx-head { margin-bottom: 3rem; }
+  .hx-kicker { font-size: .78rem; letter-spacing: .3em; color: var(--color-f-muted); }
+  .hx-head h1 { margin: .6rem 0 1rem; font-size: 2.2rem; color: var(--color-bs-foreground-light); }
+  .hx-rule { max-width: 46rem; line-height: 1.8; color: var(--color-f-text); margin: 0 0 .8rem; }
+  .hx-count { font-size: .9rem; color: var(--color-f-muted); margin: 0; }
+  .hx-trigrams { display: flex; flex-wrap: wrap; gap: clamp(.9rem, 2.4vw, 2rem); margin-top: 1.6rem; }
+  .hx-tri { display: inline-flex; align-items: baseline; gap: .45rem; }
+  .hx-tri i { font-style: normal; font-size: clamp(1.7rem, 2.6vw, 2.4rem); line-height: 1; }
+  .hx-tri em { font-style: normal; font-size: .78rem; letter-spacing: .1em; color: var(--color-f-muted); }
+  .hx-pillar { margin-bottom: 3rem; }
+  .hx-pillar-head { display: flex; align-items: baseline; gap: .9rem; border-bottom: 1px solid var(--color-f-border); padding-bottom: .7rem; margin-bottom: 1.4rem; }
+  .hx-element { font-size: 1.6rem; font-weight: 700; }
+  .hx-pillar-head h2 { margin: 0; font-size: 1.3rem; color: var(--color-bs-foreground-light); }
+  .hx-pillar-head h2 a { color: inherit; text-decoration: none; }
+  .hx-pillar-head h2 a:hover { color: var(--color-f-accent); }
+  .hx-pillar-head h2 em { font-style: normal; font-weight: 400; font-size: .85rem; color: var(--color-f-muted); margin-left: .4rem; }
+  .hx-p-count { margin-left: auto; font-size: .82rem; color: var(--color-f-muted); }
+  .hx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+  .hx-card {
+    display: flex; flex-direction: column; gap: .4rem;
+    padding: 1.1rem 1.15rem; border: 1px solid var(--color-f-border); border-radius: 14px;
+    background: var(--color-f-card); text-decoration: none; transition: border-color .2s, transform .2s;
+  }
+  .hx-card:hover { border-color: var(--color-f-accent); transform: translateY(-2px); }
+  .hx-card.has-post { border-color: rgba(23, 90, 103, .45); }
+  .hx-symbol { font-size: 1.9rem; line-height: 1; color: var(--color-f-accent); }
+  .hx-name { font-weight: 700; color: var(--color-bs-foreground-light); font-size: 1.02rem; }
+  .hx-name em { font-style: normal; font-weight: 400; font-size: .78rem; color: var(--color-f-muted); }
+  .hx-motto { font-size: .82rem; letter-spacing: .12em; color: var(--color-f-accent); }
+  .hx-q { font-size: .88rem; line-height: 1.6; color: var(--color-f-text); }
+  .hx-link { font-size: .78rem; color: var(--color-f-accent); margin-top: .2rem; }
+  @media (max-width: 640px) { .hx-grid { grid-template-columns: 1fr 1fr; } }
+</style>

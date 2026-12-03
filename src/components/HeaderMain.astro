@@ -18,7 +18,9 @@ const { settings } = Astro.props
     <nav class="hidden lg:flex items-center mx-auto gap-1" aria-label="primary">
       {PILLARS.map((p) => (
         <div class="f-nav-item">
-          <a class="bs-btn bg-transparent! px-4 py-2 f-nav-trigger" href={`/${p.slug}/`}>{p.name}</a>
+          <a class="bs-btn bg-transparent! px-4 py-2 f-nav-trigger" href={`/${p.slug}/`}>
+            <span class="f-dot" style={`background:${p.elementColor}`}></span>{p.element} · {p.name}
+          </a>
           <div class="f-dropdown">
             <a class="f-drop-top" href={`/${p.slug}/`}>{p.cn} · 总览</a>
             {p.categories.map((c) => (
@@ -55,13 +57,15 @@ const { settings } = Astro.props
 <style is:global>
   .f-nav-item { position: relative; }
   .f-nav-item:hover .f-dropdown,
-  .f-nav-item:focus-within .f-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+  .f-nav-item:focus-within .f-dropdown,
+  .f-nav-item.open .f-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+  .f-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
   .f-dropdown {
     position: absolute; top: 100%; left: 0; min-width: 220px;
     background: var(--color-f-card); border: 1px solid var(--color-f-border); border-radius: 12px;
     padding: .5rem; display: flex; flex-direction: column; gap: .15rem;
     opacity: 0; visibility: hidden; transform: translateY(8px); transition: all .18s ease;
-    box-shadow: 0 18px 40px rgba(0,0,0,.5); z-index: 50;
+    box-shadow: 0 18px 40px rgba(16,52,60,.22); z-index: 50;
   }
   .f-dropdown a { color: var(--color-f-text); text-decoration: none; padding: .5rem .7rem; border-radius: 8px; font-size: .92rem; }
   .f-dropdown a:hover { background: var(--color-f-hover); color: var(--color-f-accent); }
@@ -76,5 +80,26 @@ const { settings } = Astro.props
   }
   .f-mobile-p { display: block; color: var(--color-f-accent); font-weight: 600; text-decoration: none; margin-bottom: .3rem; }
   .f-mobile-c { display: block; color: var(--color-f-text); text-decoration: none; font-size: .9rem; padding: .25rem 0; }
-  .f-mobile-c:hover { color: #fff; }
+  .f-mobile-c:hover { color: #175A67; }
 </style>
+
+<script>
+  // 点击触发器：首次点击展开下拉（不跳转），再点跳柱总览；点击外部自动收起
+  var triggers = document.querySelectorAll('.f-nav-trigger');
+  triggers.forEach(function (t) {
+    t.addEventListener('click', function (e) {
+      var item = t.closest('.f-nav-item');
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.f-nav-item.open').forEach(function (i) { i.classList.remove('open'); });
+      if (!wasOpen) { e.preventDefault(); item.classList.add('open'); }
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.f-nav-item')) {
+      document.querySelectorAll('.f-nav-item.open').forEach(function (i) { i.classList.remove('open'); });
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('.f-nav-item.open').forEach(function (i) { i.classList.remove('open'); });
+  });
+</script>

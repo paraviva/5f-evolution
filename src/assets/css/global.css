@@ -2,8 +2,8 @@
 
 @theme {
 
-  --font-display: var(--font-inter-display), "ui-sans-serif", "system-ui", "sans-serif";
-  --font-body: var(--font-inter), "ui-sans-serif", "system-ui", "sans-serif";
+  --font-display: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "HarmonyOS Sans SC", var(--font-inter-display), "ui-sans-serif", "system-ui", sans-serif;
+  --font-body: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "HarmonyOS Sans SC", var(--font-inter), "ui-sans-serif", "system-ui", sans-serif;
 
   /* === 水墨青绿主题 · 米纸底 + 墨青字 === */
   /* bs 基础色板（原深色，现翻为米纸） */
@@ -36,3 +36,6 @@
     1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%,
     0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
 }
+
+/* === 滚动条槽位固定：页面间跳转不再左右抖动 === */
+html { scrollbar-gutter: stable; }

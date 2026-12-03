@@ -28,7 +28,7 @@ const growthLinks = [
   { label: "2D / 3D 实验室", href: "/3d-polyester-line/" },
 ];
 const socials = [
-  { name: "小红书", url: "https://xhslink.com/m/ok3CfBxSKi", icon: xiaohongshuIcon },
+  { name: "小红书", url: "https://www.xiaohongshu.com/user/profile/65080e45000000001603a2df", icon: xiaohongshuIcon },
   { name: "抖音", url: "https://v.douyin.com/8_h0aGbr3Iw/", icon: tiktokIcon },
 ];
 ---
@@ -36,7 +36,7 @@ const socials = [
 <footer class="ig-footer">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Poppins:wght@300;400;500;600&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
 
   <div class="ig-media" aria-hidden="true">
     <video class="ig-bg" autoplay muted loop playsinline preload="auto"
@@ -49,15 +49,8 @@ const socials = [
     <div class="ig-grid">
       <div class="ig-brand">
         <div class="ig-brand-lockup">
-          <svg class="ig-mark" viewBox="0 0 96 120" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <ellipse cx="48" cy="60" rx="45" ry="57"/>
-            <path d="M48 88V46" stroke-linecap="round"/>
-            <path d="M48 58c-8-2-14-8-16-16 9 0 15 5 16 16Zm0 0c8-2 14-8 16-16-9 0-15 5-16 16Z"/>
-            <path d="M48 74c-9-2-15-8-17-17 10 0 16 6 17 17Zm0 0c9-2 15-8 17-17-10 0-16 6-17 17Z"/>
-            <path d="M48 46c-6-3-9-9-8-16 6 3 9 9 8 16Zm0 0c6-3 9-9 8-16-6 3-9 9-8 16Z"/>
-            <path d="M30 44c-5 1-9-1-12-5 5-2 9-1 12 5Zm36 0c5 1 9-1 12-5-5-2-9-1-12 5Z"/>
-          </svg>
-          <span class="ig-wordmark">ECHO 5F</span>
+          <span class="ig-wordmark-cn">回声</span>
+          <span class="ig-wordmark">ECHO 5F.</span>
         </div>
         <p class="ig-blurb">FROM SIGNAL TO SYSTEM. 架构 · 流量 · 数据 · 定力 · AI，一套覆盖外贸增长全链路的知识体系。</p>
         <ul class="ig-contact">
@@ -112,6 +105,7 @@ const socials = [
       </div>
       <nav class="ig-legal" aria-label="Legal">
         <a href="/framework/">知识体系</a>
+        <a href="/hexagrams/">六十四卦罗盘</a>
         <a href="/#system">关于 5F</a>
         <a href="#top" id="igBackTop">回到顶部 ↑</a>
       </nav>
@@ -122,13 +116,13 @@ const socials = [
 
 <style is:global>
   .ig-footer {
-    --ig-ink: #175A67;
-    --ig-ink-deep: #0F454F;
-    --ig-ink-soft: #2A707C;
+    --ig-ink: #FFFFFF;
+    --ig-ink-deep: rgba(255, 255, 255, .85);
+    --ig-ink-soft: rgba(255, 255, 255, .8);
     --ig-paper: #EAE3DE;
-    --ig-cream: #F3F0EA;
-    --ig-rule: rgba(23, 90, 103, .28);
-    --ig-muted: #6B7A78;
+    --ig-cream: #175A67;
+    --ig-rule: rgba(255, 255, 255, .35);
+    --ig-muted: rgba(255, 255, 255, .72);
     position: relative; isolation: isolate;
     display: flex; flex-direction: column;
     min-height: min(78vh, 720px);
@@ -145,6 +139,10 @@ const socials = [
     background-image: url('https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/4f690bd1-881a-4192-82f2-d714d34c8fb9.png');
     background-size: cover; background-position: center bottom;
   }
+  .ig-media::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(16, 52, 60, .52), rgba(9, 38, 45, .74));
+  }
   .ig-bg {
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: cover; object-position: center bottom; pointer-events: none;
@@ -156,9 +154,9 @@ const socials = [
     gap: clamp(1.5rem, 3vw, 3.25rem);
     grid-template-columns: minmax(240px, 1.45fr) repeat(3, minmax(120px, .8fr)) minmax(240px, 1.2fr);
   }
-  .ig-brand-lockup { display: flex; align-items: center; gap: clamp(.6rem, 1vw, 1rem); }
-  .ig-mark { width: clamp(52px, 4.4vw, 70px); height: auto; color: var(--ig-ink); }
-  .ig-wordmark { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: clamp(2rem, 2.6vw, 3rem); line-height: 1; margin: 0; letter-spacing: .01em; }
+  .ig-brand-lockup { display: flex; align-items: baseline; gap: clamp(.7rem, 1.1vw, 1.1rem); }
+  .ig-wordmark-cn { font-family: "Zhi Mang Xing", "Ma Shan Zheng", cursive; font-weight: 400; font-size: clamp(2.8rem, 3.6vw, 4.2rem); line-height: 1; color: var(--ig-ink); }
+  .ig-wordmark { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: clamp(1.3rem, 1.6vw, 1.8rem); line-height: 1; margin: 0; letter-spacing: .08em; color: var(--ig-ink); opacity: .85; }
   .ig-blurb { margin-top: clamp(1rem, 2.4vh, 1.9rem); max-width: 30ch; line-height: 1.7; font-size: .86rem; color: var(--ig-muted); }
   .ig-contact { list-style: none; margin: clamp(1rem, 2.4vh, 1.9rem) 0 0; padding: 0; display: flex; flex-direction: column; gap: clamp(.55rem, 1.2vh, .9rem); }
   .ig-contact li { display: flex; align-items: center; gap: .75rem; font-size: .86rem; }
@@ -171,10 +169,10 @@ const socials = [
   .ig-links a em { font-style: normal; font-size: .72rem; color: var(--ig-muted); margin-top: .1rem; }
   .ig-links a:hover { opacity: .62; transform: translateX(2px); }
   .ig-newsletter p { margin: 0 0 clamp(1rem, 2.2vh, 1.6rem); max-width: 32ch; line-height: 1.65; font-size: .9rem; color: var(--ig-muted); }
-  .ig-subscribe { display: flex; width: 100%; max-width: 380px; border: 1px solid var(--ig-ink); background: rgba(255,255,255,.35); }
+  .ig-subscribe { display: flex; width: 100%; max-width: 380px; border: 1px solid rgba(255,255,255,.75); background: rgba(9, 38, 45, .45); backdrop-filter: blur(4px); }
   .ig-subscribe input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: .9rem 1rem; font-family: inherit; font-size: var(--fs-nav, .95rem); color: var(--ig-ink); }
   .ig-subscribe input::placeholder { color: var(--ig-ink-soft); opacity: .8; }
-  .ig-subscribe input:focus-visible { box-shadow: inset 0 0 0 2px rgba(23,90,103,.25); }
+  .ig-subscribe input:focus-visible { box-shadow: inset 0 0 0 2px rgba(255,255,255,.4); }
   .ig-subscribe button { width: clamp(52px, 4vw, 64px); border: 0; background: var(--ig-ink); color: var(--ig-cream); display: grid; place-items: center; cursor: pointer; transition: background .2s ease; }
   .ig-subscribe button:hover { background: var(--ig-ink-deep); }
   .ig-subscribe button svg { width: 22px; height: 22px; }
@@ -184,7 +182,7 @@ const socials = [
   .ig-socials { display: flex; gap: clamp(.9rem, 1.5vw, 1.5rem); }
   .ig-socials a { display: inline-grid; place-items: center; transition: opacity .2s ease, transform .2s ease; }
   .ig-socials a:hover { opacity: .65; transform: translateY(-2px); }
-  .ig-socials img { width: 26px; height: 26px; object-fit: contain; }
+  .ig-socials img { width: 26px; height: 26px; object-fit: contain; filter: brightness(0) invert(1); opacity: .9; }
   .ig-legal { display: flex; gap: clamp(1.15rem, 2.6vw, 3rem); flex-wrap: wrap; }
   .ig-legal a { color: var(--ig-ink); text-decoration: none; font-size: .85rem; }
   .ig-legal a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -223,7 +221,7 @@ const socials = [
   @media (max-width: 720px) {
     .ig-footer { min-height: 100svh; overflow-x: hidden; overflow-y: hidden; }
     .ig-inner { order: 0; padding-right: max(clamp(1.25rem, 4vw, 4.5rem), env(safe-area-inset-right)); padding-left: max(clamp(1.25rem, 4vw, 4.5rem), env(safe-area-inset-left)); padding-bottom: clamp(1.25rem, 3vh, 2rem); }
-    .ig-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(234,227,222,.35), rgba(234,227,222,.6)); }
+    .ig-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,52,60,.45), rgba(9,38,45,.68)); }
     .ig-grid { grid-template-columns: 1fr 1fr; gap: clamp(1.75rem, 5vw, 2.25rem); }
     .ig-blurb { max-width: 34ch; }
     .ig-bottom { flex-direction: column; align-items: flex-start; gap: 1.5rem; padding-top: clamp(2rem, 7vh, 3rem); padding-bottom: clamp(1.25rem, 3vh, 2rem); }

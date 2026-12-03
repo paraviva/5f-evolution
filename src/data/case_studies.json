@@ -27,6 +27,6 @@
     "cta": "联系我们查看案例",
     "image": "/content-images/pet-design.png",
     "image_alt": "平板显示的 3D 设计协作工作流",
-    "bg": "bg-gradient-to-r from-pink-500 to-yellow-500"
+    "bg": "bg-gradient-to-r from-[#175A67] to-[#2A707C]"
   }
 ]

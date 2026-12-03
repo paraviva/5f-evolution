@@ -6,6 +6,7 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
 
 <section class="arch" id="arch">
   <div class="arch-inkwash" aria-hidden="true"></div>
+  <div class="arch-veil" aria-hidden="true"></div>
   <div class="arch-grain"></div>
   <div class="arch-kanji arch-kanji-wash arch-kanji-l" aria-hidden="true">信号</div>
   <div class="arch-kanji arch-kanji-dot arch-kanji-l" aria-hidden="true">信号</div>
@@ -76,7 +77,7 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
       <div class="arch-dmask"><span class="arch-dline arch-d-meta" id="archDMeta"></span></div>
       <div class="arch-dmask"><p class="arch-dline arch-d-syn" id="archDSyn"></p></div>
       <div class="arch-dmask"><span class="arch-dline arch-d-credit">Written and curated by ECHO 5F. 监制作品</span></div>
-      <div class="arch-dmask"><a class="arch-dline arch-d-btn" id="archDBtn" href="#">阅读全文 / 記事を読む</a></div>
+      <div class="arch-dmask"><a class="arch-dline arch-d-btn" id="archDBtn" href="#">阅读全文</a></div>
     </div>
     <div class="arch-d-right">
       <svg class="arch-d-poster" id="archPoster" viewBox="0 0 474 900" preserveAspectRatio="xMidYMid meet"></svg>
@@ -166,15 +167,39 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
   }
 
   function spineSVG(f, n) {
-    var chars = (f.lines[0].replace(/\s/g, '')).slice(0, 6).split('');
-    var tsp = chars.map(function (ch, i) {
-      return '<tspan x="71" y="' + (300 + i * 52) + '">' + ch + '</tspan>';
-    }).join('');
+    /* 书脊头：六爻卦画小版 + 卦符（与封面同一卦象语言） */
+    var hw = 62, hx = 71 - hw / 2, hh = 10, hg = 10, hy = 66;
+    var hexLines = (f.hex && f.hex.lines) ? f.hex.lines : [1, 1, 1, 1, 1, 1];
+    var bars = '';
+    for (var b = 0; b < 6; b++) {
+      var by = hy + b * (hh + hg);
+      if (hexLines[b]) {
+        bars += '<rect x="' + hx + '" y="' + by + '" width="' + hw + '" height="' + hh + '" rx="2" fill="#141414"/>';
+      } else {
+        var seg = (hw - 14) / 2;
+        bars += '<rect x="' + hx + '" y="' + by + '" width="' + seg + '" height="' + hh + '" rx="2" fill="#141414"/>'
+             + '<rect x="' + (hx + hw - seg) + '" y="' + by + '" width="' + seg + '" height="' + hh + '" rx="2" fill="#141414"/>';
+      }
+    }
+    var head = bars
+      + (f.hex ? '<text x="71" y="204" text-anchor="middle" style="font-size:24px;font-weight:700" fill="#141414" fill-opacity=".78">' + f.hex.symbol + ' ' + f.hex.name + '</text>' : '');
+    /* 书名：中文按字竖排；拉丁字母整词旋转 90°，避免 Headle/WordPr 残词 */
+    var title = f.lines[0].trim();
+    var cjkN = (title.match(/[\u4e00-\u9fff]/g) || []).length;
+    var tsp;
+    if (cjkN * 2 >= title.replace(/\s/g, '').length) {
+      var chars = title.replace(/\s/g, '').slice(0, 6).split('');
+      tsp = '<text text-anchor="middle" style="font-family:Georgia,\'Noto Serif SC\',serif;font-size:44px;font-weight:700" fill="#141414">'
+        + chars.map(function (ch, i) { return '<tspan x="71" y="' + (300 + i * 52) + '">' + ch + '</tspan>'; }).join('')
+        + '</text>';
+    } else {
+      tsp = '<text transform="rotate(90 71 450)" x="71" y="450" text-anchor="middle" style="font-family:Georgia,\'Noto Serif SC\',serif;font-size:40px;font-weight:700;letter-spacing:2px" fill="#141414">' + title + '</text>';
+    }
     return '<svg viewBox="0 0 142 840" preserveAspectRatio="none" aria-hidden="true">'
       + '<rect width="142" height="840" fill="' + f.paper + '"/>'
       + '<rect x="3" y="3" width="136" height="834" fill="none" stroke="#141414" stroke-opacity=".4"/>'
-      + '<g transform="translate(16,64) scale(.46)">' + glyph(f.glyph, f.accent, f.accent2).replace(/transform="[^"]*"/, '') + '</g>'
-      + '<text text-anchor="middle" style="font-family:Georgia,\'Noto Serif SC\',serif;font-size:44px;font-weight:700" fill="#141414">' + tsp + '</text>'
+      + head
+      + tsp
       + '<text x="71" y="712" text-anchor="middle" style="font-size:17px;font-weight:700;letter-spacing:3px" fill="#141414">ECHO 5F</text>'
       + '<rect x="34" y="740" width="74" height="30" fill="none" stroke="#141414" stroke-width="1.6"/>'
       + '<text x="71" y="761" text-anchor="middle" style="font-size:14px;font-weight:600;letter-spacing:2px" fill="#141414">ARCHIVE</text>'
@@ -182,6 +207,22 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
       + '</svg>';
   }
 
+  /* 六爻卦画：自下而上，阳爻整条、阴爻两段 */
+  function hexArt(f) {
+    var y0 = 210, lh = 26, gap = 22, x0 = 137, w = 200;
+    var out = '';
+    for (var i = 0; i < 6; i++) {
+      var y = y0 + i * (lh + gap);
+      if (f.hex.lines[i]) {
+        out += '<rect x="' + x0 + '" y="' + y + '" width="' + w + '" height="' + lh + '" rx="3" fill="' + f.accent + '"/>';
+      } else {
+        var seg = (w - 44) / 2;
+        out += '<rect x="' + x0 + '" y="' + y + '" width="' + seg + '" height="' + lh + '" rx="3" fill="' + f.accent + '"/>'
+             + '<rect x="' + (x0 + w - seg) + '" y="' + y + '" width="' + seg + '" height="' + lh + '" rx="3" fill="' + f.accent + '"/>';
+      }
+    }
+    return out;
+  }
   function coverInner(f) {
     var title = f.lines.map(function (ln, i) {
       return '<text x="237" y="' + (700 + i * 74) + '" text-anchor="middle" style="font-family:Inter,\'Noto Sans SC\',sans-serif;font-size:52px;font-weight:700;letter-spacing:1px" fill="' + f.accent + '">' + ln + '</text>';
@@ -192,7 +233,8 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
       + '<rect x="26" y="26" width="422" height="848" fill="none" stroke="' + f.accent + '" stroke-width="1.4"/>'
       + '<text x="237" y="76" text-anchor="middle" style="font-size:16px;font-weight:700;letter-spacing:6px" fill="#141414">ECHO 5F — SIGNAL ARCHIVE</text>'
       + '<line x1="140" y1="94" x2="334" y2="94" stroke="#141414" stroke-width="1.4"/>'
-      + '<g>' + glyph(f.glyph, f.accent, f.accent2, 1) + '</g>'
+      + '<text x="237" y="122" text-anchor="middle" style="font-size:17px;font-weight:600;letter-spacing:4px" fill="' + f.accent + '">' + f.hex.symbol + ' ' + f.hex.name + ' · ' + f.hex.motto + '</text>'
+      + '<g>' + hexArt(f) + '</g>'
       + title
       + '<text x="237" y="' + (716 + f.lines.length * 74) + '" text-anchor="middle" style="font-size:15px;font-weight:600;letter-spacing:3px" fill="#141414" fill-opacity=".62">' + f.sub + '</text>'
       + '<rect x="150" y="820" width="174" height="36" fill="none" stroke="#141414" stroke-width="1.8"/>'
@@ -235,18 +277,15 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
   function setCaption(f, direction, instant) {
     var texts = [f.lines.join(' '), f.sub, f.meta];
     capMasks.forEach(function (mask, i) {
-      var old = mask.querySelector('.arch-cl');
+      /* 先清掉所有旧字幕，防止快速滚动时文字叠加 */
+      mask.querySelectorAll('.arch-cl').forEach(function (el) { el.remove(); });
       var span = document.createElement('span');
       span.className = 'arch-cl';
       span.textContent = texts[i];
       mask.appendChild(span);
-      if (instant || RM) { if (old) old.remove(); return; }
-      span.animate([{ transform: 'translateY(' + direction * 105 + '%)' }, { transform: 'translateY(0)' }],
-        { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
-      if (old) {
-        var a = old.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + -direction * 105 + '%)' }],
-          { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
-        a.onfinish = function () { old.remove(); };
+      if (!instant && !RM) {
+        span.animate([{ transform: 'translateY(' + direction * 105 + '%)' }, { transform: 'translateY(0)' }],
+          { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
       }
     });
   }
@@ -291,7 +330,6 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
       dBtn = document.getElementById('archDBtn');
   var dLines = Array.prototype.slice.call(detail.querySelectorAll('.arch-dmask'));
   var insetStr = '0px';
-  var CIRCLES = [[150, 330, 0], [340, 600, 120], [250, 120, 220], [90, 760, 300], [400, 250, 360], [260, 860, 420], [230, 470, 180]];
 
   function openDetail() {
     if (detailOpen || closing) return;
@@ -302,14 +340,8 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
     dMeta.textContent = f.meta + ' · NO.' + ('0' + (active + 1)).slice(-2);
     dSyn.textContent = f.synopsis;
     dBtn.href = f.url;
-    poster.innerHTML = '<defs><filter id="archInk" x="-20%" y="-20%" width="140%" height="140%">'
-      + '<feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="7" result="n"/>'
-      + '<feDisplacementMap in="SourceGraphic" in2="n" scale="120" xChannelSelector="R" yChannelSelector="G"/>'
-      + '</filter><clipPath id="archClip">'
-      + CIRCLES.map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="0"/>'; }).join('')
-      + '</clipPath></defs>'
-      + '<g clip-path="url(#archClip)" filter="url(#archInk)">' + coverInner(f) + '</g>';
-    var clipCircles = poster.querySelectorAll('#archClip circle');
+    /* 详情海报直接用磁带封面版式（干净、无水墨扭曲） */
+    poster.innerHTML = coverInner(f);
     dLines.forEach(function (m) { var ln = m.querySelector('.arch-dline'); if (ln) { ln.style.animation = 'none'; } });
     detail.style.display = 'flex';
     var cvEl = null;
@@ -323,10 +355,6 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
       var ln = m.querySelector('.arch-dline'); if (!ln) return;
       ln.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }],
         { duration: RM ? 1 : 900, delay: RM ? 0 : 620 + i * 75, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
-    });
-    clipCircles.forEach(function (c, i) {
-      c.animate([{ r: '0px' }, { r: '720px' }],
-        { duration: RM ? 1 : 1250, delay: RM ? -5000 : 520 + CIRCLES[i][2], easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'both' });
     });
     document.body.style.overflow = 'hidden';
   }
@@ -370,7 +398,10 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
     function onClick() {
       if (suppressClick || detailOpen) return;
       var r = rel(t.v, s);
-      if (Math.abs(r) < .5) openDetail();
+      if (Math.abs(r) < .5) {
+        var f = films[t.v % N];
+        if (f && f.url) window.location.href = f.url;
+      }
       else T = Math.round(T + r);
     }
     t.sp.addEventListener('click', onClick);
@@ -425,6 +456,24 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
     var sys = document.getElementById('system');
     if (sys) sys.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
   });
+
+  /* ---------- hint：与字幕重叠则隐藏；首次交互后淡出 ---------- */
+  function hintLayout() {
+    if (!hint) return;
+    var cap = document.getElementById('archCaption');
+    if (!cap) return;
+    var a = cap.getBoundingClientRect(), b = hint.getBoundingClientRect();
+    var overlap = !(a.right < b.left || b.right < a.left || a.bottom < b.top || b.bottom < a.top);
+    hint.style.display = overlap ? 'none' : '';
+  }
+  hintLayout();
+  setTimeout(hintLayout, 400);
+  window.addEventListener('resize', hintLayout);
+  function hideHintOnce() {
+    if (hint) hint.classList.add('is-hidden');
+  }
+  shelf.addEventListener('pointerdown', hideHintOnce);
+  window.addEventListener('wheel', hideHintOnce, { passive: true });
 
   /* ---------- render loop ---------- */
   function render() {
@@ -538,26 +587,30 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
   /* ===== shell ===== */
   .arch {
     position: relative; height: 100svh; min-height: 560px;
-    background: #EAE3DE; color: #141414; overflow: hidden;
+    background: #10343C; color: rgba(255, 255, 255, .92); overflow: hidden;
     font-family: var(--font-inter), "Noto Sans SC", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased; user-select: none;
   }
   .arch-lbl {
     font-weight: 600; font-size: 10.5px; line-height: 1; letter-spacing: .14em;
-    text-transform: uppercase; text-decoration: none; color: #175A67;
+    text-transform: uppercase; text-decoration: none; color: rgba(255, 255, 255, .88);
   }
   .arch button.arch-lbl { background: none; border: none; cursor: pointer; padding: 0; }
 
   /* ===== grain ===== */
   .arch-inkwash {
     position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background-image: url('/ink-landscape.svg');
+    background-image: url('https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/4f690bd1-881a-4192-82f2-d714d34c8fb9.png');
     background-repeat: no-repeat; background-position: center bottom; background-size: cover;
-    opacity: .5;
+    opacity: .92;
+  }
+  .arch-veil {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(16, 52, 60, .32), rgba(16, 52, 60, .55) 55%, rgba(16, 52, 60, .66));
   }
   .arch-grain {
     position: absolute; inset: 0; z-index: 40; pointer-events: none;
-    mix-blend-mode: multiply; opacity: .6;
+    mix-blend-mode: screen; opacity: .22;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
@@ -569,10 +622,10 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
   }
   .arch-kanji-l { left: 2.4vw; top: 13vh; }
   .arch-kanji-r { right: 2.4vw; top: 9vh; }
-  .arch-kanji-wash { color: rgba(42, 112, 124, .24); }
+  .arch-kanji-wash { color: rgba(255, 255, 255, .14); }
   .arch-kanji-dot {
     color: transparent;
-    background-image: radial-gradient(circle at 50% 50%, rgba(23, 90, 103, .5) 0 36%, transparent 40%);
+    background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .5) 0 36%, transparent 40%);
     background-size: 3px 3px;
     -webkit-background-clip: text; background-clip: text;
   }
@@ -583,12 +636,12 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
     padding: 0 36px; display: flex; justify-content: space-between; align-items: center;
   }
   .arch-brand { display: flex; align-items: center; gap: 16px; }
-  .arch-brand-line { width: 40px; height: 1px; background: #175A67; }
+  .arch-brand-line { width: 40px; height: 1px; background: rgba(255, 255, 255, .7); }
   .arch-brand-name { font-size: 12px; }
   .arch-nav { display: flex; align-items: center; gap: 34px; }
   .arch-nav-cta { font-size: 10.5px; }
   .arch-burger { width: 26px; height: 12px; display: flex; flex-direction: column; justify-content: space-between; background: none; border: none; cursor: pointer; padding: 0; }
-  .arch-burger span { display: block; width: 26px; height: 1.5px; background: #175A67; }
+  .arch-burger span { display: block; width: 26px; height: 1.5px; background: #fff; }
   .arch-menu {
     position: absolute; top: 70px; right: 36px; z-index: 35;
     background: #F3F0EA; border: 1px solid rgba(20, 20, 20, .9); border-radius: 3px;
@@ -640,13 +693,13 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
   /* ===== play ring ===== */
   .arch-ring {
     position: absolute; z-index: 20; width: 42px; height: 42px;
-    border-radius: 50%; border: 1px solid #175A67;
-    background: rgba(234, 227, 222, .82); color: #175A67;
+    border-radius: 50%; border: 1px solid rgba(255, 255, 255, .85);
+    background: rgba(255, 255, 255, .14); color: #fff;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; padding: 0 0 0 3px;
     transition: opacity .3s;
   }
-  .arch-ring:hover { background: #175A67; color: #EAE3DE; }
+  .arch-ring:hover { background: #fff; color: #10343C; }
 
   /* ===== caption ===== */
   .arch-caption {
@@ -660,14 +713,14 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
   .arch-mask-title { height: clamp(34px, 4.2vw, 56px); }
   .arch-mask-title .arch-cl {
     font-weight: 600; font-size: clamp(28px, 3.4vw, 46px);
-    letter-spacing: -.015em; line-height: 1.2; color: #175A67;
+    letter-spacing: -.015em; line-height: 1.2; color: #FFFFFF;
   }
   .arch-mask-sub { height: 12px; }
-  .arch-mask-sub .arch-cl { color: #175A67; font-size: 9.5px; letter-spacing: .24em; }
-  .arch-cap-rule { width: 18px; height: 1px; background: #175A67; justify-self: center; }
+  .arch-mask-sub .arch-cl { color: rgba(255, 255, 255, .82); font-size: 9.5px; letter-spacing: .24em; }
+  .arch-cap-rule { width: 18px; height: 1px; background: rgba(255, 255, 255, .7); justify-self: center; }
   .arch-mask-meta { height: 14px; }
   .arch-mask-meta .arch-cl {
-    font-weight: 500; font-size: 10.5px; letter-spacing: .08em; color: #141414;
+    font-weight: 500; font-size: 10.5px; letter-spacing: .08em; color: rgba(255, 255, 255, .88);
     text-transform: uppercase;
   }
 
@@ -675,7 +728,7 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
   .arch-arrow {
     position: absolute; z-index: 15; width: 44px; height: 44px;
     top: calc(41% + var(--archH, 40vh) / 2 + 4.2vh + 14px);
-    background: none; border: none; color: #175A67; cursor: pointer; padding: 0;
+    background: none; border: none; color: #fff; cursor: pointer; padding: 0;
   }
   .arch-arrow-l { left: calc(50% - min(19vw, 250px)); transform: translateX(-100%); }
   .arch-arrow-r { left: calc(50% + min(19vw, 250px)); }
@@ -684,35 +737,37 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
   /* ===== hint ===== */
   .arch-hint {
     position: absolute; left: 50%; transform: translateX(-50%); z-index: 15;
-    bottom: 118px; color: #6D6A63 !important; cursor: pointer; letter-spacing: .14em;
+    bottom: 118px; color: rgba(255, 255, 255, .78) !important; cursor: pointer; letter-spacing: .14em;
     font-weight: 600; font-size: 10.5px;
+    transition: opacity .5s ease;
   }
-  .arch-hint span { display: block; text-align: center; margin-top: 6px; color: #175A67; }
+  .arch-hint.is-hidden { opacity: 0; pointer-events: none; }
+  .arch-hint span { display: block; text-align: center; margin-top: 6px; color: rgba(255, 255, 255, .9); }
 
   /* ===== timeline ===== */
   .arch-timeline {
     position: absolute; left: 36px; right: 36px; bottom: 64px; height: 40px; z-index: 15; cursor: pointer;
   }
-  .arch-tl-line { position: absolute; left: 0; right: 0; top: 12px; height: 1px; background: #175A67; opacity: .75; }
-  .arch-tick { position: absolute; top: 12px; width: 1px; height: 7px; background: #175A67; opacity: .4; transform: translateX(-.5px); }
+  .arch-tl-line { position: absolute; left: 0; right: 0; top: 12px; height: 1px; background: #fff; opacity: .55; }
+  .arch-tick { position: absolute; top: 12px; width: 1px; height: 7px; background: #fff; opacity: .4; transform: translateX(-.5px); }
   .arch-tick.major { height: 13px; opacity: .75; }
   .arch-node {
     position: absolute; top: 26px; transform: translateX(-50%);
-    color: #175A67; font-weight: 500; font-size: 9.5px; letter-spacing: .08em; white-space: nowrap;
+    color: rgba(255, 255, 255, .85); font-weight: 500; font-size: 9.5px; letter-spacing: .08em; white-space: nowrap;
   }
   .arch-node em { font-style: normal; opacity: .6; margin-left: 6px; }
   .arch-node.first { transform: none; }
   .arch-node.last { transform: translateX(-100%); }
   .arch-tl-dot {
     position: absolute; top: 8px; width: 9px; height: 9px; border-radius: 50%;
-    background: #175A67; transform: translateX(-50%);
+    background: #fff; transform: translateX(-50%);
     transition: left .25s cubic-bezier(.2, .8, .2, 1);
   }
 
   /* ===== footer ===== */
   .arch-footer {
     position: absolute; left: 36px; right: 36px; bottom: 24px; z-index: 15;
-    display: flex; justify-content: space-between; color: #175A67;
+    display: flex; justify-content: space-between; color: rgba(255, 255, 255, .85);
   }
 
   /* ===== detail sheet ===== */
@@ -722,7 +777,7 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
     grid-template-columns: 1fr min(38vw, 520px);
     gap: 4vw; padding: 110px 6vw 56px 7vw; align-items: center; overflow-y: auto;
   }
-  .arch-d-close { position: absolute; top: 36px; left: 28px; background: none; border: 1px solid rgba(20, 20, 20, .9); padding: 8px 14px; cursor: pointer; color: #141414; }
+  .arch-d-close { position: fixed; top: 24px; left: 24px; z-index: 1200; background: rgba(243, 240, 234, .92); border: 1px solid rgba(20, 20, 20, .9); padding: 8px 14px; cursor: pointer; color: #141414; }
   .arch-d-close:hover { color: #175A67; border-color: #175A67; }
   .arch-d-brand { position: absolute; top: 44px; right: 6vw; }
   .arch-d-left { display: flex; flex-direction: column; gap: 18px; max-width: 520px; }
@@ -744,25 +799,24 @@ import { ARCHIVE_FILMS, PILLAR_NODES } from '../data/archive_films'
   .arch-d-poster { width: 100%; height: min(100%, 78vh); }
 
   /* ===== cursor ===== */
-  @media (pointer: fine) and (min-width: 768px) {
-    .arch, .arch * { cursor: none !important; }
-  }
-  .arch-cursor { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; width: 0; height: 0; display: none; }
+  /* 恢复系统指针：磁带可点、菜单可点，不再用 cursor:none 隐藏鼠标 */
+  .arch-cv, .arch-sp { cursor: pointer; }
+  .arch-cursor { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; width: 0; height: 0; display: none !important; }
   .arch-cu-ring {
     position: absolute; left: -29px; top: -29px; width: 58px; height: 58px;
-    border: 1.5px solid #141414; border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, .9); border-radius: 50%;
     transition: transform .5s cubic-bezier(.2, .8, .2, 1), background-color .4s, border-color .4s;
   }
   .arch-cu-dot {
     position: absolute; left: -3px; top: -3px; width: 6px; height: 6px;
-    background: #141414; border-radius: 50%; transition: opacity .4s;
+    background: #fff; border-radius: 50%; transition: opacity .4s;
   }
   .arch-cu-label {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
-    font-weight: 600; font-size: 10px; letter-spacing: .14em; color: #EAE3DE;
+    font-weight: 600; font-size: 10px; letter-spacing: .14em; color: #10343C;
     opacity: 0; transition: opacity .45s; white-space: nowrap;
   }
-  .arch-cursor.open .arch-cu-ring { transform: scale(1.75); background: #175A67; border-color: #175A67; }
+  .arch-cursor.open .arch-cu-ring { transform: scale(1.75); background: rgba(255, 255, 255, .92); border-color: #fff; }
   .arch-cursor.open .arch-cu-dot { opacity: 0; }
   .arch-cursor.open .arch-cu-label { opacity: 1; }
   .arch-cursor.spine { opacity: .72; }
