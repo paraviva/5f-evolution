@@ -5,7 +5,8 @@ import CaseStudiesSection from "../components/CaseStudiesSection.astro"
 import ClientsSection from "../components/ClientsSection.astro"
 import FaqSection from "../components/FaqSection.astro"
 import ServicesCarousel from "../components/ServicesCarousel.astro"
-import HeroSection from "../components/HeroSection.astro"
+import ArchiveHero from "../components/ArchiveHero.astro"
+import FiveFOverview from "../components/5FOverview.astro"
 import PricingSection from "../components/PricingSection.astro"
 import QuoteSection from "../components/QuoteSection.astro"
 import TestimonialsSection from "../components/TestimonialsSection.astro"
@@ -21,13 +22,11 @@ import testimonials from "../data/testimonials.json"
 
 ---
 
-<Layout title={ global_settings.title }>
+<Layout title={ global_settings.title } noHeader>
 
-  <HeroSection
-    content={ home.hero_content }
-    settings={ global_settings }
-    title={ home.hero_title }
-  />
+  <ArchiveHero />
+
+  <FiveFOverview title="5F 增长体系" />
 
   <ServicesCarousel
     services={ services }

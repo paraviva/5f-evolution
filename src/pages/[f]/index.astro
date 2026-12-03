@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content'
 import Layout from '../../layouts/Layout.astro'
+import SidebarTree from '../../components/SidebarTree.astro'
 import { PILLARS, getPillar } from '../../data/taxonomy'
 import globalSettings from '../../data/global_settings.json'
 const base = globalSettings.base_url
@@ -35,7 +36,9 @@ const topicsByCat = (catSlug: string) =>
     })} />
   </Fragment>
 
-  <main class="bs-container bs-mt-lg">
+  <main class="bs-container bs-mt-lg f-docs">
+    <SidebarTree activeF={pillar.slug} />
+    <div class="f-docs-body" data-pagefind-body>
     <nav class="f-breadcrumb" aria-label="breadcrumb">
       {crumbs.map((c, i) => (<span>{i > 0 && ' / '}<a href={c.url}>{c.name}</a></span>))}
     </nav>
@@ -69,30 +72,34 @@ const topicsByCat = (catSlug: string) =>
       <p>预约一次 5F 系统拆解，获取定制化的数字化外贸获客方案。</p>
       <button class="bs-btn" onclick="demo.showModal()">获取增长方案</button>
     </section>
+    </div>
   </main>
 </Layout>
 
 <style is:global>
-  .f-breadcrumb { font-size: .85rem; color: #9f9f9f; margin-bottom: 1.5rem; }
-  .f-breadcrumb a { color: #9f9f9f; }
-  .f-breadcrumb a:hover { color: #4ea1ff; }
+  .f-docs { display: flex; gap: 2.5rem; align-items: flex-start; }
+  .f-docs-body { flex: 1; min-width: 0; }
+  @media (max-width: 900px) { .f-docs { display: block; } }
+  .f-breadcrumb { font-size: .85rem; color: var(--color-f-muted); margin-bottom: 1.5rem; }
+  .f-breadcrumb a { color: var(--color-f-muted); }
+  .f-breadcrumb a:hover { color: var(--color-f-accent); }
   .f-pillar-hero { max-width: 760px; margin-bottom: 3rem; }
-  .f-pillar-tag { display:inline-block; font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; color:#4ea1ff; border:1px solid #2F2F31; border-radius:999px; padding:.25rem .8rem; margin-bottom:1rem; }
+  .f-pillar-tag { display:inline-block; font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; color:var(--color-f-accent); border:1px solid var(--color-f-border); border-radius:999px; padding:.25rem .8rem; margin-bottom:1rem; }
   .f-pillar-hero .bs-h2 { margin: 0 0 .75rem; }
-  .f-cn { color: #9f9f9f; font-weight: 400; font-size: .6em; }
-  .f-blurb { color: #cfcfcf; font-size: 1.05rem; line-height: 1.7; }
+  .f-cn { color: var(--color-f-muted); font-weight: 400; font-size: .6em; }
+  .f-blurb { color: var(--color-f-text); font-size: 1.05rem; line-height: 1.7; }
   .f-cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
-  .f-cat-card { background: #121212; border: 1px solid #2F2F31; border-radius: 16px; transition: border-color .2s, transform .2s; }
-  .f-cat-card:hover { border-color: #4ea1ff; transform: translateY(-3px); }
+  .f-cat-card { background: var(--color-f-card); border: 1px solid var(--color-f-border); border-radius: 16px; transition: border-color .2s, transform .2s; }
+  .f-cat-card:hover { border-color: var(--color-f-accent); transform: translateY(-3px); }
   .f-cat-link { display: block; padding: 1.5rem; text-decoration: none; color: inherit; }
   .f-cat-name { margin: 0 0 .5rem; font-size: 1.2rem; color: #fff; }
-  .f-cat-blurb { margin: 0 0 1rem; color: #9f9f9f; font-size: .92rem; line-height: 1.6; }
+  .f-cat-blurb { margin: 0 0 1rem; color: var(--color-f-muted); font-size: .92rem; line-height: 1.6; }
   .f-topic-list { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
-  .f-topic-list a { color: #cfcfcf; font-size: .92rem; text-decoration: none; }
-  .f-topic-list a:hover { color: #4ea1ff; }
-  .f-muted { color: #5f5f5f; font-size: .88rem; }
-  .f-cat-cta { color: #4ea1ff; font-size: .9rem; font-weight: 600; }
-  .f-cta { margin-top: 3.5rem; padding: 2.5rem; background: linear-gradient(135deg,#121212,#1a1a1f); border:1px solid #2F2F31; border-radius: 18px; text-align: center; }
+  .f-topic-list a { color: var(--color-f-text); font-size: .92rem; text-decoration: none; }
+  .f-topic-list a:hover { color: var(--color-f-accent); }
+  .f-muted { color: var(--color-f-dim); font-size: .88rem; }
+  .f-cat-cta { color: var(--color-f-accent); font-size: .9rem; font-weight: 600; }
+  .f-cta { margin-top: 3.5rem; padding: 2.5rem; background: linear-gradient(135deg,var(--color-f-card),var(--color-f-hover)); border:1px solid var(--color-f-border); border-radius: 18px; text-align: center; }
   .f-cta h2 { margin: 0 0 .5rem; color: #fff; }
-  .f-cta p { color: #9f9f9f; margin: 0 0 1.25rem; }
+  .f-cta p { color: var(--color-f-muted); margin: 0 0 1.25rem; }
 </style>

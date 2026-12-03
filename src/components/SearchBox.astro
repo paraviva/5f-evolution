@@ -1,0 +1,184 @@
+---
+// 站内搜索：Pagefind 静态索引，/ 或 Ctrl/Cmd+K 唤起，输入即时检索
+---
+
+<button type="button" class="f-search-trigger" id="fSearchOpen" aria-label="Search">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  <span class="f-search-label">搜索</span>
+  <kbd class="f-search-kbd">/</kbd>
+</button>
+
+<div class="f-search-overlay" id="fSearchOverlay" hidden>
+  <div class="f-search-backdrop" data-close></div>
+  <div class="f-search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="f-search-field">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="text" id="fSearchInput" placeholder="搜索 5F 体系、SEO、GEO、建站技术…" autocomplete="off" spellcheck="false" />
+      <button type="button" class="f-search-close" data-close aria-label="关闭">ESC</button>
+    </div>
+    <div class="f-search-results" id="fSearchResults">
+      <p class="f-search-hint">输入关键词开始检索 · 目录与文章全文可搜</p>
+    </div>
+    <div class="f-search-foot">
+      <span>↑↓ 选择</span><span>↵ 打开</span><span>ESC 关闭</span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+(function () {
+  const trigger = document.getElementById('fSearchOpen');
+  const overlay = document.getElementById('fSearchOverlay');
+  const input = document.getElementById('fSearchInput');
+  const resultsEl = document.getElementById('fSearchResults');
+  if (!trigger || !overlay || !input || !resultsEl) return;
+
+  let pagefind = null;
+  let loadTried = false;
+  let activeIndex = -1;
+  let currentResults = [];
+  let debounceTimer = null;
+
+  async function ensurePagefind() {
+    if (pagefind) return pagefind;
+    if (loadTried) return null;
+    loadTried = true;
+    try {
+      // @vite-ignore
+      pagefind = await import('/pagefind/pagefind.js');
+      if (pagefind && typeof pagefind.init === 'function') await pagefind.init();
+    } catch (e) {
+      console.warn('[search] pagefind index unavailable (dev mode?)', e);
+      pagefind = null;
+    }
+    return pagefind;
+  }
+
+  function open() {
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => input.focus(), 30);
+    ensurePagefind();
+  }
+  function close() {
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+    input.value = '';
+    resultsEl.innerHTML = '<p class="f-search-hint">输入关键词开始检索 · 目录与文章全文可搜</p>';
+    activeIndex = -1;
+    currentResults = [];
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function render(results) {
+    currentResults = results;
+    activeIndex = -1;
+    if (!results.length) {
+      resultsEl.innerHTML = '<p class="f-search-none">没有找到相关内容，换个关键词试试。</p>';
+      return;
+    }
+    resultsEl.innerHTML = results.map((r, i) => (
+      '<a class="f-search-item" data-i="' + i + '" href="' + esc(r.url) + '">' +
+        '<span class="f-search-item-title">' + esc(r.meta && r.meta.title ? r.meta.title : 'Untitled') + '</span>' +
+        '<span class="f-search-item-excerpt">' + esc((r.excerpt || '').replace(/<[^>]+>/g, '')) + '</span>' +
+      '</a>'
+    )).join('');
+  }
+
+  async function doSearch(q) {
+    q = q.trim();
+    if (!q) {
+      resultsEl.innerHTML = '<p class="f-search-hint">输入关键词开始检索 · 目录与文章全文可搜</p>';
+      currentResults = [];
+      return;
+    }
+    const pf = await ensurePagefind();
+    if (!pf) {
+      resultsEl.innerHTML = '<p class="f-search-none">搜索索引未生成（本地开发模式）。构建后即可使用。</p>';
+      return;
+    }
+    resultsEl.innerHTML = '<p class="f-search-hint">检索中…</p>';
+    const search = await pf.search(q);
+    const data = await Promise.all(search.results.slice(0, 12).map((r) => r.data()));
+    render(data);
+  }
+
+  trigger.addEventListener('click', open);
+  overlay.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
+
+  input.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => doSearch(input.value), 180);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && overlay.hidden) {
+      e.preventDefault();
+      open();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      overlay.hidden ? open() : close();
+    }
+    if (e.key === 'Escape' && !overlay.hidden) close();
+    if (!overlay.hidden && currentResults.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      const items = resultsEl.querySelectorAll('.f-search-item');
+      activeIndex = e.key === 'ArrowDown'
+        ? (activeIndex + 1) % items.length
+        : (activeIndex - 1 + items.length) % items.length;
+      items.forEach((it, i) => it.classList.toggle('is-active', i === activeIndex));
+      items[activeIndex].scrollIntoView({ block: 'nearest' });
+    }
+    if (e.key === 'Enter' && !overlay.hidden && activeIndex >= 0 && currentResults[activeIndex]) {
+      e.preventDefault();
+      window.location.href = currentResults[activeIndex].url;
+    }
+  });
+})();
+</script>
+
+<style is:global>
+  .f-search-trigger {
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .5rem .7rem; border: 1px solid var(--color-f-border); border-radius: 9px;
+    background: rgba(255,255,255,.03); color: var(--color-f-text); cursor: pointer;
+    font-size: .88rem; line-height: 1; transition: border-color .2s, color .2s;
+  }
+  .f-search-trigger:hover { border-color: var(--color-f-accent); color: #fff; }
+  .f-search-kbd {
+    font-family: inherit; font-size: .72rem; color: var(--color-f-muted);
+    border: 1px solid var(--color-f-border); border-radius: 5px; padding: .1rem .4rem;
+  }
+  .f-search-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; }
+  .f-search-overlay[hidden] { display: none; }
+  .f-search-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.72); }
+  .f-search-dialog {
+    position: relative; width: min(92vw, 640px); max-height: 72vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--color-f-card); border: 1px solid var(--color-f-border); border-radius: 16px;
+    box-shadow: 0 24px 80px rgba(0,0,0,.6);
+  }
+  .f-search-field { display: flex; align-items: center; gap: .6rem; padding: .9rem 1.1rem; border-bottom: 1px solid var(--color-f-border); color: var(--color-f-muted); }
+  .f-search-field input {
+    flex: 1; min-width: 0; background: none; border: none; outline: none;
+    color: #eee; font-size: 1rem; font-family: inherit;
+  }
+  .f-search-field input::placeholder { color: var(--color-f-dim); }
+  .f-search-close {
+    font-family: inherit; font-size: .72rem; color: var(--color-f-muted); cursor: pointer;
+    border: 1px solid var(--color-f-border); border-radius: 5px; padding: .15rem .45rem; background: none;
+  }
+  .f-search-results { overflow-y: auto; padding: .5rem; flex: 1; }
+  .f-search-hint, .f-search-none { color: var(--color-f-dim); font-size: .9rem; padding: 1.2rem; margin: 0; text-align: center; }
+  .f-search-item { display: flex; flex-direction: column; gap: .3rem; padding: .75rem .9rem; border-radius: 10px; text-decoration: none; color: inherit; }
+  .f-search-item:hover, .f-search-item.is-active { background: var(--color-f-hover); }
+  .f-search-item-title { color: #eee; font-size: .98rem; font-weight: 600; }
+  .f-search-item-excerpt { color: var(--color-f-muted); font-size: .86rem; line-height: 1.5; }
+  .f-search-item-excerpt mark { background: none; color: var(--color-f-accent); }
+  .f-search-foot { display: flex; gap: 1.2rem; padding: .6rem 1.1rem; border-top: 1px solid var(--color-f-border); color: var(--color-f-dim); font-size: .76rem; }
+  @media (max-width: 640px) { .f-search-label, .f-search-kbd { display: none; } }
+</style>

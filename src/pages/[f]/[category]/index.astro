@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content'
 import Layout from '../../../layouts/Layout.astro'
+import SidebarTree from '../../../components/SidebarTree.astro'
 import { PILLARS, getPillar, getCategory } from '../../../data/taxonomy'
 import globalSettings from '../../../data/global_settings.json'
 const base = globalSettings.base_url
@@ -41,7 +42,9 @@ const articles = guides
     })} />
   </Fragment>
 
-  <main class="bs-container bs-mt-lg">
+  <main class="bs-container bs-mt-lg f-docs">
+    <SidebarTree activeF={pillar.slug} activeCategory={category.slug} />
+    <div class="f-docs-body" data-pagefind-body>
     <nav class="f-breadcrumb">
       {crumbs.map((c, i) => (<span>{i > 0 && ' / '}<a href={c.url}>{c.name}</a></span>))}
     </nav>
@@ -67,19 +70,23 @@ const articles = guides
         </div>
       )}
     </section>
+    </div>
   </main>
 </Layout>
 
 <style is:global>
+  .f-docs { display: flex; gap: 2.5rem; align-items: flex-start; }
+  .f-docs-body { flex: 1; min-width: 0; }
+  @media (max-width: 900px) { .f-docs { display: block; } }
   .f-cat-hero { max-width: 720px; margin-bottom: 2.5rem; }
-  .f-back { color: #4ea1ff; font-size: .9rem; text-decoration: none; }
+  .f-back { color: var(--color-f-accent); font-size: .9rem; text-decoration: none; }
   .f-cat-hero .bs-h2 { margin: .5rem 0 .5rem; }
   .f-article-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
-  .f-article-card { display: block; padding: 1.5rem; background: #121212; border: 1px solid #2F2F31; border-radius: 14px; text-decoration: none; color: inherit; transition: border-color .2s, transform .2s; }
-  .f-article-card:hover { border-color: #4ea1ff; transform: translateY(-3px); }
+  .f-article-card { display: block; padding: 1.5rem; background: var(--color-f-card); border: 1px solid var(--color-f-border); border-radius: 14px; text-decoration: none; color: inherit; transition: border-color .2s, transform .2s; }
+  .f-article-card:hover { border-color: var(--color-f-accent); transform: translateY(-3px); }
   .f-article-card h2 { margin: 0 0 .5rem; font-size: 1.15rem; color: #fff; }
-  .f-article-card p { margin: 0 0 1rem; color: #9f9f9f; font-size: .92rem; line-height: 1.6; }
-  .f-read { color: #4ea1ff; font-size: .88rem; font-weight: 600; }
-  .f-empty { padding: 2rem; background: #121212; border: 1px dashed #2F2F31; border-radius: 14px; color: #cfcfcf; }
-  .f-empty .f-muted { color: #5f5f5f; font-size: .9rem; margin-top: .5rem; }
+  .f-article-card p { margin: 0 0 1rem; color: var(--color-f-muted); font-size: .92rem; line-height: 1.6; }
+  .f-read { color: var(--color-f-accent); font-size: .88rem; font-weight: 600; }
+  .f-empty { padding: 2rem; background: var(--color-f-card); border: 1px dashed var(--color-f-border); border-radius: 14px; color: var(--color-f-text); }
+  .f-empty .f-muted { color: var(--color-f-dim); font-size: .9rem; margin-top: .5rem; }
 </style>

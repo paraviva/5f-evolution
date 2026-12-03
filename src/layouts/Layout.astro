@@ -4,6 +4,7 @@ import '../assets/css/base.css'
 import '../assets/css/typography.css'
 import '../assets/css/layout.css'
 import '../assets/css/buttons.css'
+import '../assets/css/ink.css'
 
 import { Font } from 'astro:assets'
 
@@ -16,10 +17,10 @@ import DialogModal from '../components/DialogModal.astro'
 import FooterMain from '../components/FooterMain.astro'
 import HeaderMain from '../components/HeaderMain.astro'
 
-const { title, description } = Astro.props
+const { title, description, noHeader = false } = Astro.props
 ---
 
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -51,7 +52,7 @@ const { title, description } = Astro.props
     <Image src={bg_image} alt="" format="avif" height={1080} width={1920} class="absolute min-h-svh object-cover inset-0 bottom-auto -z-1 w-full h-auto opacity-20 mask-b-from-50%" loading="eager" />
 
     <!-- Header -->
-    <HeaderMain settings={global_settings} />
+    {!noHeader && <HeaderMain settings={global_settings} />}
 
     <!-- Main slot -->
     <main id="main">

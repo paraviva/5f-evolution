@@ -5,13 +5,26 @@
   --font-display: var(--font-inter-display), "ui-sans-serif", "system-ui", "sans-serif";
   --font-body: var(--font-inter), "ui-sans-serif", "system-ui", "sans-serif";
 
-  --color-bs-surface-0: #121212;
-  --color-bs-surface-1: #18181B;
-  --color-bs-surface-2: rgba(255, 255, 255, 0.03);
-  --color-bs-surface-3: #2F2F31;
+  /* === 水墨青绿主题 · 米纸底 + 墨青字 === */
+  /* bs 基础色板（原深色，现翻为米纸） */
+  --color-bs-surface-0: #F3F0EA;          /* 最浅：卡片 */
+  --color-bs-surface-1: #EAE3DE;          /* 页面底：米纸 */
+  --color-bs-surface-2: rgba(23, 90, 103, 0.045);  /* 浅叠加 */
+  --color-bs-surface-3: #D8D0C5;          /* 边框/分隔 */
 
-  --color-bs-foreground-light: #eee;
-  --color-bs-foreground-dark: #9f9f9f;
+  --color-bs-foreground-light: #173E42;   /* 主文字：墨青黑 */
+  --color-bs-foreground-dark: #62726F;    /* 次文字：淡墨 */
+
+  /* 5F 体系统一语义色 —— 导航 / 树 / 卡片 / 文章页共用 */
+  --color-f-accent: #175A67;
+  --color-f-accent-soft: rgba(23, 90, 103, 0.10);
+  --color-f-num: #CFC7BB;
+  --color-f-text: #24474B;
+  --color-f-muted: #62726F;
+  --color-f-dim: #94A09C;
+  --color-f-card: #F3F0EA;
+  --color-f-border: rgba(23, 90, 103, 0.18);
+  --color-f-hover: #E4DDD3;
 
   --color-current: currentColor;
 
@@ -19,7 +32,7 @@
 
   --ease-bs-spring: linear(
     0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017,
-    1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%,
-    1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%,
+    1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.051 39.6%,
+    1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%,
     0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
 }

@@ -1,0 +1,44 @@
+/* ============================================================
+   水墨主题覆盖层（ink overlay）
+   目的：把 blackspike 深色模板统一翻成「米纸 + 墨青」东方水墨风。
+   加载顺序：放在所有 CSS 之后，用更高优先级覆盖硬编码浅色字。
+   例外：3D 场景页（.pl-page / .ac-page）与其深色画布保持原样。
+   ============================================================ */
+
+/* 米纸底 + 淡墨山水背景（全站，排除 3D 页） */
+body:not(:has(.pl-page)):not(:has(.ac-page)) {
+  background-color: #EAE3DE !important;
+  background-image: url('/ink-landscape.svg') !important;
+  background-repeat: no-repeat !important;
+  background-position: center bottom !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+/* 覆盖原 Layout 里的深色工业背景图（水墨风不需要） */
+body:not(:has(.pl-page)):not(:has(.ac-page)) > img[loading="eager"] {
+  display: none !important;
+}
+
+/* 3D 场景页：强制深色画布，避免白字在米纸上隐形 */
+body:has(.pl-page), body:has(.ac-page) {
+  background-color: #0d1117 !important;
+  background-image: none !important;
+  color-scheme: dark;
+}
+
+/* ---- 营销区块硬编码白字 → 墨青（仅非 3D 页）---- */
+body:not(:has(.pl-page)):not(:has(.ac-page)) .text-white { color: var(--color-bs-foreground-light) !important; }
+/* services banner 标题：深色图上保持纯白 */
+body:not(:has(.pl-page)):not(:has(.ac-page)) .svc-title-white { color: #fff !important; }
+body:not(:has(.pl-page)):not(:has(.ac-page)) [class*="text-white/"] { color: var(--color-bs-foreground-dark) !important; }
+body:not(:has(.pl-page)):not(:has(.ac-page)) .border-white\/10 { border-color: rgba(23, 90, 103, .18) !important; }
+body:not(:has(.pl-page)):not(:has(.ac-page)) .hover\:bg-white\/5:hover { background-color: rgba(23, 90, 103, .06) !important; }
+body:not(:has(.pl-page)):not(:has(.ac-page)) .hover\:border-white:hover { border-color: rgba(23, 90, 103, .35) !important; }
+body:not(:has(.pl-page)):not(:has(.ac-page)) .hover\:text-white:hover { color: var(--color-bs-foreground-light) !important; }
+body:not(:has(.pl-page)):not(:has(.ac-page)) .text-gray-500 { color: var(--color-bs-foreground-dark) !important; }
+
+/* 弹窗：米纸卡片 + 墨字 */
+body:not(:has(.pl-page)):not(:has(.ac-page)) dialog#demo { background: var(--paper-2) !important; border-color: rgba(23, 90, 103, .18) !important; }
+
+/* 主导航按钮 text-white 已由上面处理；咨询按钮保留主题色 */

@@ -2,11 +2,24 @@
 @reference "./global.css";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
   scroll-padding-top: 2em;
+  --ink: #175A67;
+  --ink-deep: #0F454F;
+  --ink-soft: #2A707C;
+  --paper: #EAE3DE;
+  --paper-2: #F3F0EA;
+}
+
+html, body {
+  background-color: var(--paper);
 }
 
 body {
-  @apply bg-bs-surface-1 text-bs-foreground-light font-body selection:text-black selection:bg-amber-300;
+  @apply bg-bs-surface-1 text-bs-foreground-light font-body;
+  selection: {
+    color: #fff;
+    background-color: var(--ink);
+  };
 }
